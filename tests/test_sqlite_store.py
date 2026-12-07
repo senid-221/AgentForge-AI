@@ -32,3 +32,14 @@ def test_store_round_trips_run_state_events_and_artifacts(tmp_path):
 def test_store_returns_none_for_unknown_run(tmp_path):
     store = SQLiteRunStore(tmp_path / "runs.sqlite3")
     assert store.load("missing") is None
+
+
+def test_in_memory_store_keeps_data_between_operations():
+    store = SQLiteRunStore(":memory:")
+    record = TaskStateRecord("task")
+    record.transition(TaskState.READY)
+    run = WorkflowRun(workflow_id="memory-demo", states={"task": record})
+    store.save(run)
+    loaded = store.load("memory-demo")
+    assert loaded is not None
+    assert loaded.states["task"].state is TaskState.READY
