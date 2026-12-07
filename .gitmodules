@@ -1,0 +1,9 @@
+[submodule "upstream/chatdev-v2"]
+	path = upstream/chatdev-v2
+	url = https://github.com/OpenBMB/ChatDev.git
+	branch = main
+
+[submodule "upstream/chatdev-v1"]
+	path = upstream/chatdev-v1
+	url = https://github.com/OpenBMB/ChatDev.git
+	branch = chatdev1.0
