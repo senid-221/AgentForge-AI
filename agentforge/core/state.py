@@ -18,7 +18,9 @@ class TaskState(str, Enum):
 
 _ALLOWED = {
     TaskState.PENDING: {TaskState.READY, TaskState.CANCELLED},
-    TaskState.READY: {TaskState.RUNNING, TaskState.CANCELLED},
+    TaskState.READY: {
+        TaskState.RUNNING, TaskState.NEEDS_APPROVAL, TaskState.CANCELLED,
+    },
     TaskState.RUNNING: {
         TaskState.NEEDS_APPROVAL, TaskState.SUCCEEDED, TaskState.FAILED,
         TaskState.CANCELLED,
