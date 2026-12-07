@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import sqlite3
 from pathlib import Path
+from threading import RLock
 
 from agentforge.core.engine import WorkflowRun
 from agentforge.core.state import StateEvent, TaskState, TaskStateRecord
@@ -13,20 +14,26 @@ class SQLiteRunStore:
     """Persist workflow run snapshots in a local SQLite database."""
 
     def __init__(self, database_path: str | Path) -> None:
-        self.database_path = str(database_path)
+        raw_path = str(database_path)
+        self.database_path = (
+            raw_path if raw_path == ":memory:" else str(Path(raw_path).expanduser())
+        )
         if self.database_path != ":memory:":
-            Path(self.database_path).expanduser().resolve().parent.mkdir(
+            Path(self.database_path).resolve().parent.mkdir(
                 parents=True, exist_ok=True
             )
+        self._lock = RLock()
+        self._connection = sqlite3.connect(
+            self.database_path, timeout=10, check_same_thread=False
+        )
+        self._connection.execute("PRAGMA foreign_keys = ON")
         self.initialize()
 
     def _connect(self) -> sqlite3.Connection:
-        connection = sqlite3.connect(self.database_path, timeout=10)
-        connection.execute("PRAGMA foreign_keys = ON")
-        return connection
+        return self._connection
 
     def initialize(self) -> None:
-        with self._connect() as connection:
+        with self._lock, self._connect() as connection:
             connection.executescript(
                 """
                 CREATE TABLE IF NOT EXISTS workflow_runs (
